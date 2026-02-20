@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文档导航</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- 配置Tailwind自定义颜色和字体 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#F3F4F6',
+            accent: '#1E40AF'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-shadow {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+      .link-hover {
+        @apply transition-all duration-300 hover:text-primary hover:pl-2;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 font-sans text-gray-800">
+  <!-- 页面头部 -->
+  <header class="bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-6">
+      <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-center text-gray-800">
+        <i class="fa fa-book-open text-primary mr-2"></i>文档资源导航
+      </h1>
+      <p class="text-center text-gray-500 mt-2">精选实用文档，助力生活与工作</p>
+    </div>
+  </header>
+
+  <!-- 主要内容区 -->
+  <main class="container mx-auto px-4 py-8 md:py-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+      
+      <!-- 如何带娃板块 -->
+      <section class="bg-white rounded-xl p-6 card-shadow transition-transform duration-300 hover:-translate-y-1">
+        <div class="flex items-center mb-5">
+          <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+            <i class="fa fa-child text-primary text-xl"></i>
+          </div>
+          <h2 class="text-xl font-semibold text-gray-800">如何带娃</h2>
+        </div>
+		  
+		<ul class="space-y-3">
+          <li>
+            <a href="04伴学师1对1带学生学会如何学习.pdf" target="_blank" class="flex items-center text-gray-600 link-hover">
+              <i class="fa fa-file-pdf-o text-red-500 mr-2"></i>
+              让学生学会自己学习（1对1带学生进入正确的学习轨道）
+            </a>
+          </li>
+        </ul>
+        
+        <ul class="space-y-3">
+          <li>
+            <a href="01给孩子讲题的三大技巧.pdf" target="_blank" class="flex items-center text-gray-600 link-hover">
+              <i class="fa fa-file-pdf-o text-red-500 mr-2"></i>
+              给孩子讲题的三大技巧———你必须掌握
+            </a>
+          </li>
+        </ul>
+		  
+		<ul class="space-y-3">
+          <li>
+            <a href="02如何让孩子每天吃鸡蛋.pdf" target="_blank" class="flex items-center text-gray-600 link-hover">
+              <i class="fa fa-file-pdf-o text-red-500 mr-2"></i>
+              如何让孩子每天吃鸡蛋
+            </a>
+          </li>
+        </ul>
+		  
+		<ul class="space-y-3">
+          <li>
+            <a href="03我们应该给孩子怎样的教育.pdf" target="_blank" class="flex items-center text-gray-600 link-hover">
+              <i class="fa fa-file-pdf-o text-red-500 mr-2"></i>
+              我们应该给孩子怎样的教育
+            </a>
+          </li>
+        </ul>
+		  
+      </section>
+      
+      <!-- 如何管理板块 -->
+      <section class="bg-white rounded-xl p-6 card-shadow transition-transform duration-300 hover:-translate-y-1">
+        <div class="flex items-center mb-5">
+          <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+            <i class="fa fa-cogs text-primary text-xl"></i>
+          </div>
+          <h2 class="text-xl font-semibold text-gray-800">如何管理</h2>
+        </div>
+        
+        <ul class="space-y-3">
+          <li>
+            <a href="https://example.com/management1.pdf" target="_blank" class="flex items-center text-gray-600 link-hover">
+              <i class="fa fa-file-pdf-o text-red-500 mr-2"></i>
+              正在建设中....
+            </a>
+          </li>
+        </ul>
+      </section>
+      
+      <!-- 如何销售板块 -->
+      <section class="bg-white rounded-xl p-6 card-shadow transition-transform duration-300 hover:-translate-y-1">
+        <div class="flex items-center mb-5">
+          <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-3">
+            <i class="fa fa-line-chart text-primary text-xl"></i>
+          </div>
+          <h2 class="text-xl font-semibold text-gray-800">如何销售</h2>
+        </div>
+        
+        <ul class="space-y-3">
+          <li>
+            <a href="https://example.com/sales1.pdf" target="_blank" class="flex items-center text-gray-600 link-hover">
+              <i class="fa fa-file-pdf-o text-red-500 mr-2"></i>
+              敬请期待....
+            </a>
+          </li>
+
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-white mt-12 py-6 border-t border-gray-200">
+    <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+      <p>© 2023 文档资源导航 | 所有文档仅供学习参考</p>
+    </div>
+  </footer>
+
+  <!-- 简单的JavaScript增强体验 -->
+  <script>
+    // 平滑滚动效果
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // 页面加载动画
+    window.addEventListener('load', () => {
+      document.body.classList.add('opacity-100');
+      document.body.classList.remove('opacity-0');
+    });
+  </script>
+</body>
+</html>

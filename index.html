@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>敦成书院</title>
+    <!-- 仅保留必要的Tailwind核心样式 -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <script>
+        // 精简Tailwind配置，只保留用到的颜色
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .bg-gradient-education {
+                background: linear-gradient(135deg, #4f94fc 0%, #7b61ff 100%);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+<!-- 学习者登录弹窗 (可直接嵌入首页任意位置) -->
+<div class="login-modal-backdrop" id="participateLoginModal" style="display: none;">
+    <div class="login-modal">
+        <!-- 弹窗头部 -->
+        <div class="login-modal-header">
+            <h3>学习者登录</h3>
+            <span class="login-modal-close" onclick="closeParticipateLoginModal()">&times;</span>
+        </div>
+        <!-- 弹窗主体 -->
+        <div class="login-modal-body">
+            <!-- 登录表单 -->
+            <form id="participateLoginForm" method="post" action="remember_tools/participate_login_process.php">
+                <!-- 错误提示 -->
+                <div class="login-error" id="loginError" style="display: none;"></div>
+                
+                <!-- 登录名输入 -->
+                <div class="login-form-item">
+                    <label for="participateLoginName">登录名</label>
+                    <input type="text" id="participateLoginName" name="loginName" placeholder="请输入您的登录名" required autocomplete="off">
+                </div>
+                
+                <!-- 密码输入 -->
+                <div class="login-form-item">
+                    <label for="participateLoginPwd">密码</label>
+                    <input type="password" id="participateLoginPwd" name="password" placeholder="请输入您的密码" required autocomplete="off">
+                </div>
+                
+                <!-- 记住密码 -->
+                <div class="login-form-item login-remember">
+                    <input type="checkbox" id="rememberMe" name="rememberMe" value="1">
+                    <label for="rememberMe">记住我（7天内免登录）</label>
+                </div>
+                
+                <!-- 提交按钮 -->
+                <div class="login-form-submit">
+                    <button type="submit" id="loginSubmitBtn">登录</button>
+                </div>
+                
+                <!-- 其他链接 -->
+                <div class="login-form-links">
+                   忘记密码？请找你的老师重置密码。
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+    <!-- 主视觉区域：全屏渐变背景 + 居中内容 -->
+    <div class="bg-gradient-education min-h-screen flex items-center justify-center p-6">
+        <div class="max-w-3xl w-full">
+            <!-- 顶部：标题 + 标语（响应式布局） -->
+            <div class="mb-10">
+                <div class="flex flex-col md:flex-row items-center">
+                    <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-white text-shadow">敦成书院</h1>
+                    <p class="ml-0 md:ml-4 mt-2 md:mt-0 text-lg md:text-xl text-white/90">引领教育潮流，重塑学习体验</p>
+                </div>
+            </div>
+
+            <!-- 核心内容区：带图标 + 文字 -->
+            <div class="space-y-6 text-white">
+                <div class="flex items-start">
+                    <!-- 用简单SVG替代Font Awesome，减少外部请求 -->
+                    <svg class="w-6 h-6 mt-1 mr-4 text-yellow-200" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"></path>
+                    </svg>
+                    <p class="text-lg">探索教育创新与伴学新范式</p>
+                </div>
+                <p class="text-lg leading-relaxed">
+                    教育因AI到来正发生根本性改变，教师角色逐渐向「伴学」转型。
+                </p>
+                <p class="text-lg leading-relaxed">
+                    伴学师将从教育边缘地带，逐步成为核心角色。
+                </p>
+                <p class="text-lg leading-relaxed">
+                    加入「敦成书院」，共同学习伴学技能，为孩子未来赋能！
+                </p>
+                <br>
+                <!-- 登录按钮 -->
+                <a href="login.php" class="inline-block bg-white text-primary px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition-all duration-300 shadow-lg">
+                    登录
+                </a>
+            </div>
+        </div>
+    </div>
+	
+	
+
+<!-- 登录弹窗样式 (可整合到mystyle.css) -->
+<style>
+    /* 登录弹窗遮罩层 */
+    .login-modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    
+    /* 登录弹窗容器 */
+    .login-modal {
+        width: 400px;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    /* 弹窗头部 */
+    .login-modal-header {
+        padding: 15px 20px;
+        background: #f5f7fa;
+        border-bottom: 1px solid #e8e8e8;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .login-modal-header h3 {
+        margin: 0;
+        font-size: 16px;
+        color: #1f2937;
+        font-weight: 600;
+    }
+    
+    .login-modal-close {
+        font-size: 20px;
+        color: #999;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+    
+    .login-modal-close:hover {
+        color: #f5222d;
+    }
+    
+    /* 弹窗主体 */
+    .login-modal-body {
+        padding: 20px;
+    }
+    
+    /* 表单样式 */
+    .login-form-item {
+        margin-bottom: 15px;
+    }
+    
+    .login-form-item label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 14px;
+        color: #333;
+        font-weight: 500;
+    }
+    
+    .login-form-item input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #d9d9d9;
+        border-radius: 4px;
+        font-size: 14px;
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+    }
+    
+    .login-form-item input:focus {
+        outline: none;
+        border-color: #1890ff;
+        box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+    }
+    
+    /* 记住密码 */
+    .login-remember {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .login-remember input {
+        width: auto;
+        margin-right: 8px;
+    }
+    
+    .login-remember label {
+        margin-bottom: 0;
+        color: #666;
+        cursor: pointer;
+    }
+    
+    /* 验证码行 */
+    .login-code {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .login-code .code-input {
+        flex: 1;
+    }
+    
+    #sendCodeBtn {
+        width: 120px;
+        padding: 10px;
+        background: #1890ff;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-top: 22px;
+    }
+    
+    #sendCodeBtn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+    
+    /* 提交按钮 */
+    .login-form-submit {
+        margin-bottom: 15px;
+    }
+    
+    .login-form-submit button {
+        width: 100%;
+        padding: 10px;
+        background: #1890ff;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 500;
+        transition: background 0.2s;
+    }
+    
+    .login-form-submit button:hover {
+        background: #096dd9;
+    }
+    
+    .login-cancel-btn {
+        background: #f5f5f5 !important;
+        color: #666 !important;
+        margin-top: 10px;
+    }
+    
+    .login-cancel-btn:hover {
+        background: #e6e6e6 !important;
+    }
+    
+    /* 表单链接 */
+    .login-form-links {
+        text-align: center;
+        font-size: 14px;
+    }
+    
+    .login-form-links a {
+        color: #1890ff;
+        text-decoration: none;
+        margin: 0 5px;
+    }
+    
+    .login-form-links a:hover {
+        text-decoration: underline;
+    }
+    
+    .login-form-links span {
+        color: #999;
+    }
+    
+    /* 错误提示 */
+    .login-error {
+        padding: 10px;
+        background: #fff1f0;
+        color: #f5222d;
+        border: 1px solid #ffccc7;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        font-size: 14px;
+    }
+</style>
+
+<!-- 登录弹窗交互脚本 -->
+<script>
+    // 打开学习者登录弹窗
+    function openParticipateLoginModal() {
+        document.getElementById('participateLoginModal').style.display = 'flex';
+        // 默认显示登录面板，隐藏找回密码面板
+        document.getElementById('forgetPwdPanel').style.display = 'none';
+        document.getElementById('loginError').style.display = 'none';
+        // 重置表单
+        document.getElementById('participateLoginForm').reset();
+    }
+
+    // 关闭学习者登录弹窗
+    function closeParticipateLoginModal() {
+        document.getElementById('participateLoginModal').style.display = 'none';
+    }
+
+    // 显示找回密码面板
+    function showForgetPwd() {
+        document.getElementById('forgetPwdPanel').style.display = 'block';
+        document.querySelector('#participateLoginForm > div:not(.login-error)').style.display = 'none';
+    }
+
+    // 隐藏找回密码面板
+    function hideForgetPwd() {
+        document.getElementById('forgetPwdPanel').style.display = 'none';
+        document.querySelector('#participateLoginForm > div:not(.login-error)').style.display = 'block';
+    }
+
+    // 发送验证码
+    function sendVerifyCode() {
+        const loginName = document.getElementById('forgetLoginName').value.trim();
+        const phone = document.getElementById('forgetPhone').value.trim();
+        const sendBtn = document.getElementById('sendCodeBtn');
+
+        // 简单验证
+        if (!loginName) {
+            showLoginError('请输入登录名');
+            return;
+        }
+        if (!phone || !/^1[3-9]\d{9}$/.test(phone)) {
+            showLoginError('请输入有效的手机号');
+            return;
+        }
+
+        // 禁用发送按钮，开始倒计时
+        sendBtn.disabled = true;
+        let countdown = 60;
+        sendBtn.textContent = `${countdown}秒后重新获取`;
+
+        // 倒计时逻辑
+        const timer = setInterval(() => {
+            countdown--;
+            sendBtn.textContent = `${countdown}秒后重新获取`;
+            if (countdown <= 0) {
+                clearInterval(timer);
+                sendBtn.disabled = false;
+                sendBtn.textContent = '获取验证码';
+            }
+        }, 1000);
+
+        // 发送验证码请求（实际项目中替换为真实接口）
+        /*
+        fetch('send_verify_code.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `loginName=${encodeURIComponent(loginName)}&phone=${encodeURIComponent(phone)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success) {
+                clearInterval(timer);
+                sendBtn.disabled = false;
+                sendBtn.textContent = '获取验证码';
+                showLoginError(data.message || '验证码发送失败');
+            }
+        })
+        .catch(error => {
+            clearInterval(timer);
+            sendBtn.disabled = false;
+            sendBtn.textContent = '获取验证码';
+            showLoginError('网络错误，请重试');
+        });
+        */
+    }
+
+    // 重置密码
+    function resetPwd() {
+        const loginName = document.getElementById('forgetLoginName').value.trim();
+        const phone = document.getElementById('forgetPhone').value.trim();
+        const verifyCode = document.getElementById('verifyCode').value.trim();
+        const newPwd = document.getElementById('newPwd').value.trim();
+        const confirmPwd = document.getElementById('confirmPwd').value.trim();
+
+        // 表单验证
+        if (!loginName) {
+            showLoginError('请输入登录名');
+            return;
+        }
+        if (!phone || !/^1[3-9]\d{9}$/.test(phone)) {
+            showLoginError('请输入有效的手机号');
+            return;
+        }
+        if (!verifyCode) {
+            showLoginError('请输入验证码');
+            return;
+        }
+        if (!newPwd || newPwd.length < 6) {
+            showLoginError('新密码长度不能少于6位');
+            return;
+        }
+        if (newPwd !== confirmPwd) {
+            showLoginError('两次输入的密码不一致');
+            return;
+        }
+
+        // 提交重置密码请求（实际项目中替换为真实接口）
+        /*
+        fetch('reset_participate_pwd.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `loginName=${encodeURIComponent(loginName)}&phone=${encodeURIComponent(phone)}&verifyCode=${encodeURIComponent(verifyCode)}&newPwd=${encodeURIComponent(newPwd)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showLoginError('密码重置成功，请返回登录', 'success');
+                setTimeout(() => {
+                    hideForgetPwd();
+                }, 2000);
+            } else {
+                showLoginError(data.message || '密码重置失败');
+            }
+        })
+        .catch(error => {
+            showLoginError('网络错误，请重试');
+        });
+        */
+       showLoginError('密码重置功能已触发（示例），实际项目请对接后端接口', 'success');
+    }
+
+    // 显示登录错误提示
+    function showLoginError(message, type = 'error') {
+        const errorEl = document.getElementById('loginError');
+        errorEl.textContent = message;
+        errorEl.style.display = 'block';
+        
+        // 成功提示样式
+        if (type === 'success') {
+            errorEl.style.background = '#f6ffed';
+            errorEl.style.color = '#52c41a';
+            errorEl.style.borderColor = '#b7eb8f';
+        } else {
+            // 恢复错误样式
+            errorEl.style.background = '#fff1f0';
+            errorEl.style.color = '#f5222d';
+            errorEl.style.borderColor = '#ffccc7';
+        }
+    }
+
+    // 登录表单提交验证
+    document.getElementById('participateLoginForm').addEventListener('submit', function(e) {
+        const loginName = document.getElementById('participateLoginName').value.trim();
+        const password = document.getElementById('participateLoginPwd').value.trim();
+
+        // 前端验证
+        if (!loginName) {
+            e.preventDefault();
+            showLoginError('请输入登录名');
+            return;
+        }
+        if (!password) {
+            e.preventDefault();
+            showLoginError('请输入密码');
+            return;
+        }
+
+        // 可添加加载状态
+        document.getElementById('loginSubmitBtn').textContent = '登录中...';
+        document.getElementById('loginSubmitBtn').disabled = true;
+    });
+
+    // 点击遮罩层关闭弹窗
+    document.getElementById('participateLoginModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeParticipateLoginModal();
+        }
+    });
+
+    // ESC键关闭弹窗
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && document.getElementById('participateLoginModal').style.display === 'flex') {
+            closeParticipateLoginModal();
+        }
+    });
+</script>
+
+<!-- 首页登录按钮 (示例：放在首页导航栏) -->
+<div style="padding: 20px; text-align: right;">
+    <button onclick="openParticipateLoginModal()" style="padding: 8px 16px; background: #1890ff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        学习者登录
+    </button>
+</div>
+    
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-500 text-sm">
+                    &copy; 2025 敦成书院. 保留所有权利.
+                </p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-500 hover:text-gray-900">
+                        <span class="text-sm">关于我们</span>
+                    </a>
+                    <a href="#" class="text-gray-500 hover:text-gray-900">
+                        <span class="text-sm">隐私政策</span>
+                    </a>
+                    <a href="#" class="text-gray-500 hover:text-gray-900">
+                        <span class="text-sm">联系我们</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
+    
